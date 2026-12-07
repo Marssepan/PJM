@@ -1,9 +1,8 @@
-import { IconFace, IconHand, IconMove } from './Icons.jsx';
+import { IconHand, IconMove } from './Icons.jsx';
 
 /**
- * Szczegóły wykonania znaku w oknie modalnym.
- * – Litera alfabetu (Feature 2): ułożenie dłoni, ruch, typ znaku (statyczny / dynamiczny).
- * – Znak słownika (Feature 3): mimika — tylko gdy opis istnieje.
+ * Szczegóły wykonania litery alfabetu: ułożenie dłoni, ruch, typ znaku (statyczny / dynamiczny).
+ * Znaki słownika nie mają opisów tekstowych — komponent zwraca dla nich null.
  * Lista definicji (<dl>) — czytnik ekranu odczytuje pary „etykieta: treść”.
  */
 export default function SignDetails({ sign }) {
@@ -40,21 +39,6 @@ export default function SignDetails({ sign }) {
     );
   }
 
-  if (!sign.facialExpression) return null;
-
-  return (
-    <div className="details">
-      <dl className="details__list">
-        <div className="details__item details__item--highlight">
-          <dt className="details__label">
-            <IconFace aria-hidden="true" /> Mimika
-          </dt>
-          <dd className="details__text">{sign.facialExpression}</dd>
-          <dd className="details__hint">
-            W PJM wyraz twarzy jest częścią znaku — bez właściwej mimiki znak może zostać źle zrozumiany.
-          </dd>
-        </div>
-      </dl>
-    </div>
-  );
+  // Znaki słownika uczone są wyłącznie z nagrań — brak sekcji tekstowych.
+  return null;
 }

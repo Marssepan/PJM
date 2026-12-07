@@ -19,7 +19,6 @@ export function SignCard({ sign, showCategory = false }) {
   return (
     <button type="button" className="sign-card" onClick={() => openSign(sign.id)} aria-haspopup="dialog">
       <span className="sign-card__name">{sign.name}</span>
-      {sign.description && <span className="sign-card__meaning">{sign.description}</span>}
       {showCategory && <span className="sign-card__meta">{categoriesById[sign.category]?.name}</span>}
       <IconArrow className="sign-card__arrow" aria-hidden="true" />
     </button>

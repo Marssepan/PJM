@@ -18,7 +18,7 @@
  *
  * Prisma models:
  *   Category { id (uuid), name @unique, slug @unique, signs Sign[] }
- *   Sign     { id (uuid), name, description?, video_url, category_id, category Category }
+ *   Sign     { id (uuid), slug?, kind, name, video_url, category_id, category Category }
  *   Alphabet { id (uuid), letter @unique, video_url, requiresMovement }
  */
 
@@ -63,7 +63,7 @@ const prisma = new PrismaClient({
 });
 
 /** Polish collation: A < Ą < B < C < Ć < ... < Ł < ... < Ź < Ż — independent of DB collation. */
-const plCollator = new Intl.Collator('pl', { sensitivity: 'base' });
+const plCollator = new Intl.Collator('pl', { sensitivity: 'base', numeric: true });
 
 // -----------------------------------------------------------------------------
 // Helpers
@@ -177,10 +177,8 @@ app.get('/api/categories', async (_req: Request, res: Response, next: NextFuncti
 type SignSearchRow = {
   id: string; // UUID
   name: string;
-  description: string | null;
   slug: string | null;
   kind: 'WORD' | 'PHRASE';
-  facialExpression: string | null;
   video_url: string;
   category_id: string; // UUID
   category: { id: string; name: string; slug: string };
@@ -191,10 +189,10 @@ type SignSearchRow = {
 const escapeLike = (value: string): string => value.replace(/[\\%_]/g, (ch) => `\\${ch}`);
 
 /**
- * GET /api/signs/search?q=... — case- AND accent-insensitive match on name OR description.
+ * GET /api/signs/search?q=... — case- AND accent-insensitive match on the sign name.
  *   "zolw" → "Żółw", "LOZKO" → "Łóżko", "kon" → "Koń".
  * Uses PostgreSQL `unaccent` (enabled via schema.prisma → extensions = [unaccent]).
- * Ranking: name starts with query (0) → name contains (1) → description only (2), then Polish A–Ż.
+ * Ranking: name starts with query (0) → name contains (1), then Polish A–Ż (numbers in numeric order).
  * $queryRaw with a tagged template = parameterised query → safe from SQL injection.
  */
 app.get(
@@ -220,10 +218,8 @@ app.get(
         SELECT
           s.id,
           s.name,
-          s.description,
           s.slug,
           s.kind,
-          s.facial_expression AS "facialExpression",
           s.video_url,
           s.category_id,
           json_build_object('id', c.id, 'name', c.name, 'slug', c.slug) AS category,
@@ -235,7 +231,6 @@ app.get(
         FROM "Sign" s
         JOIN "Category" c ON c.id = s.category_id
         WHERE unaccent(s.name) ILIKE unaccent(${contains})
-           OR unaccent(COALESCE(s.description, '')) ILIKE unaccent(${contains})
         ORDER BY rank, s.name
         LIMIT ${SEARCH_RESULT_LIMIT}
       `;

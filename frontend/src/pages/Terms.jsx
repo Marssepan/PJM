@@ -33,7 +33,7 @@ export default function Terms() {
       body: (
         <ul>
           <li><strong>Użytkownik</strong> — każda osoba korzystająca z Serwisu.</li>
-          <li><strong>Treści</strong> — nagrania wideo, opisy znaków, teksty i elementy graficzne udostępnione w Serwisie.</li>
+          <li><strong>Treści</strong> — nagrania wideo, opisy liter alfabetu, teksty i elementy graficzne udostępnione w Serwisie.</li>
           <li><strong>PJM</strong> — Polski Język Migowy.</li>
         </ul>
       ),
@@ -45,7 +45,7 @@ export default function Terms() {
         <>
           <p>Usługodawca udostępnia nieodpłatnie:</p>
           <ul>
-            <li>słownik znaków PJM z nagraniami wideo i opisami,</li>
+            <li>słownik znaków PJM z nagraniami wideo,</li>
             <li>przeglądanie znaków według kategorii tematycznych oraz wyszukiwarkę,</li>
             <li>alfabet palcowy PJM,</li>
             <li>narzędzia do nauki (np. fiszki, quizy) — w miarę ich udostępniania.</li>

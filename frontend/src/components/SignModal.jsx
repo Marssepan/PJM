@@ -25,7 +25,6 @@ export default function SignModal({ sign }) {
   const closeRef = useRef(null);
   const uid = useId();
   const titleId = `${uid}-tytul`;
-  const descId = `${uid}-opis`;
 
   useFocusTrap(dialogRef);
 
@@ -79,7 +78,6 @@ export default function SignModal({ sign }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        aria-describedby={descId}
         initial={{ opacity: 0, y: 40, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         exit={{ opacity: 0, y: 24, scale: 0.985 }}
@@ -101,12 +99,11 @@ export default function SignModal({ sign }) {
             exit={{ opacity: 0, x: -12 }}
             transition={{ duration: 0.3, ease }}
           >
-            <VideoPlayer src={sign.video} fileName={sign.videoFile} title={sign.name} describedBy={descId} />
+            <VideoPlayer src={sign.video} fileName={sign.videoFile} title={sign.name} />
 
             <div className="modal__text">
               <h2 id={titleId} className="modal__title">{sign.name}</h2>
               {sign.meaning && <p className="modal__meaning" lang="en">{sign.meaning}</p>}
-              <p id={descId} className="modal__desc">{sign.description || 'Brak opisu.'}</p>
               <SignDetails sign={sign} />
             </div>
           </motion.div>

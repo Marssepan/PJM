@@ -3,7 +3,8 @@
  * -----------------------------------------------------------------------------
  *   npm run db:seed
  *
- * 1. Słownik: czyści znaki i kategorie, tworzy 10 kategorii i 150 znaków.
+ * 1. Słownik: czyści znaki i kategorie, tworzy 11 kategorii i 172 znaki (bez opisów — nauka z nagrań).
+ *    Wyjątek w nazwach plików: liczby → liczby_1.mp4 … liczby_20.mp4 (trzeci element wpisu).
  * 2. Alfabet: upsert po literze — NIE jest czyszczony, dane i ID liter zostają.
  *
  * Nazwy plików wideo generowane automatycznie: <slug-kategorii>_<nazwa-bez-polskich-znaków>.mp4
@@ -17,11 +18,11 @@ import { PrismaClient, SignKind } from '@prisma/client';
 const prisma = new PrismaClient();
 
 // =============================================================================
-// Słownik: 10 kategorii, 150 znaków
-// Format wpisu: [polska nazwa, angielskie tłumaczenie]
-// `en` nie trafia jeszcze do bazy — przygotowane pod przyszłe pole `meaning`.
+// Słownik: 11 kategorii, 172 znaki
+// Format wpisu: [polska nazwa, angielskie tłumaczenie, (opcjonalnie) własna nazwa pliku wideo]
+// `en` nie trafia do bazy — zostaje jako dokumentacja/tłumaczenie.
 // =============================================================================
-type Entry = readonly [pl: string, en: string];
+type Entry = readonly [pl: string, en: string, videoKey?: string];
 type CategorySeed = {
   slug: string;
   name: string;
@@ -40,7 +41,7 @@ const CATEGORIES: readonly CategorySeed[] = [
       ['szkoła', 'school'], ['student', 'student'], ['nauczyciel', 'teacher'], ['uniwersytet', 'university'],
       ['wykład', 'lecture'], ['egzamin', 'exam'], ['nauka', 'learning'], ['książka', 'book'],
       ['czytać', 'read'], ['pisać', 'write'], ['klasa', 'classroom'], ['przerwa', 'break'],
-      ['tablica', 'board'], ['ocena', 'grade'], ['zaliczenie', 'pass'],
+      ['tablica', 'board'], ['ocena', 'grade'],
     ],
   },
   {
@@ -50,7 +51,7 @@ const CATEGORIES: readonly CategorySeed[] = [
     kind: 'WORD',
     signs: [
       ['mama', 'mother'], ['tata', 'father'], ['brat', 'brother'], ['siostra', 'sister'],
-      ['babcia', 'grandmother'], ['dziadek', 'grandfather'], ['dziecko', 'child'], ['syn', 'son'],
+      ['babcia', 'grandmother'], ['dziadek', 'grandfather'], ['dziecko', 'child'], ['dzieci', 'children'], ['syn', 'son'],
       ['córka', 'daughter'], ['wujek', 'uncle'], ['ciocia', 'aunt'], ['mąż', 'husband'],
       ['żona', 'wife'], ['rodzice', 'parents'], ['przyjaciel', 'friend'], ['miłość', 'love'],
       ['chłopak', 'boyfriend'], ['dziewczyna', 'girlfriend'], ['ślub', 'wedding'], ['rodzina', 'family'],
@@ -59,7 +60,7 @@ const CATEGORIES: readonly CategorySeed[] = [
   {
     slug: 'emocje',
     name: 'Emocje',
-    description: 'Uczucia i stany — tu mimika jest częścią znaku.',
+    description: 'Uczucia i stany emocjonalne.',
     kind: 'WORD',
     signs: [
       ['radość', 'joy'], ['smutek', 'sadness'], ['złość', 'anger'], ['strach', 'fear'],
@@ -90,6 +91,7 @@ const CATEGORIES: readonly CategorySeed[] = [
       ['wieczór', 'evening'], ['dzień', 'day'], ['noc', 'night'], ['tydzień', 'week'],
       ['miesiąc', 'month'], ['rok', 'year'], ['poniedziałek', 'Monday'], ['wtorek', 'Tuesday'],
       ['środa', 'Wednesday'], ['czwartek', 'Thursday'], ['piątek', 'Friday'],
+      ['sobota', 'Saturday'], ['niedziela', 'Sunday'],
     ],
   },
   {
@@ -155,27 +157,24 @@ const CATEGORIES: readonly CategorySeed[] = [
       ['jedzenie', 'food'], ['pić', 'drink'],
     ],
   },
+  {
+    slug: 'liczby',
+    name: 'Liczby',
+    description: 'Liczby od 1 do 20.',
+    kind: 'WORD',
+    signs: [
+      ['1 (jeden)', 'one', '1'], ['2 (dwa)', 'two', '2'], ['3 (trzy)', 'three', '3'], ['4 (cztery)', 'four', '4'],
+      ['5 (pięć)', 'five', '5'], ['6 (sześć)', 'six', '6'], ['7 (siedem)', 'seven', '7'], ['8 (osiem)', 'eight', '8'],
+      ['9 (dziewięć)', 'nine', '9'], ['10 (dziesięć)', 'ten', '10'], ['11 (jedenaście)', 'eleven', '11'],
+      ['12 (dwanaście)', 'twelve', '12'], ['13 (trzynaście)', 'thirteen', '13'], ['14 (czternaście)', 'fourteen', '14'],
+      ['15 (piętnaście)', 'fifteen', '15'], ['16 (szesnaście)', 'sixteen', '16'], ['17 (siedemnaście)', 'seventeen', '17'],
+      ['18 (osiemnaście)', 'eighteen', '18'], ['19 (dziewiętnaście)', 'nineteen', '19'], ['20 (dwadzieścia)', 'twenty', '20'],
+    ],
+  },
 ];
 
 /** Oczekiwana liczba znaków — seed przerywa się, jeśli lista zostanie przypadkiem skrócona. */
-const EXPECTED_SIGNS = 150;
-
-/**
- * Mimika (Feature 3) — klucz = nazwa znaku z wielkiej litery.
- * Opis „Zdziwienie” z poprzedniej wersji przypisany do „Zaskoczenie” (surprise).
- */
-const FACIAL_EXPRESSIONS: Record<string, string> = {
-  Radość:
-    'Szeroki, naturalny uśmiech, rozluźnione mięśnie twarzy, oczy lekko zmrużone, brwi w naturalnej pozycji lub lekko uniesione.',
-  Smutek:
-    'Kąciki ust skierowane w dół, brwi ściągnięte i lekko opuszczone, wzrok często skierowany w dół, głowa lekko pochylona.',
-  Złość:
-    'Brwi mocno ściągnięte i zmarszczone, usta zaciśnięte w wąską linię, napięte mięśnie twarzy, wzrok ostry i skupiony.',
-  Zaskoczenie:
-    'Szeroko otwarte oczy, brwi wysoko uniesione, usta otwarte (często w kształt litery O), głowa lekko cofnięta.',
-  Strach:
-    'Szeroko otwarte oczy, brwi uniesione i ściągnięte do siebie, usta lekko otwarte z napiętymi kącikami, cała twarz napięta.',
-};
+const EXPECTED_SIGNS = 172;
 
 // =============================================================================
 // Alfabet palcowy PJM (Feature 2) — zweryfikowane opisy
@@ -240,13 +239,13 @@ const capitalize = (text: string): string => text.charAt(0).toLocaleUpperCase('p
 
 function buildSignRows() {
   return CATEGORIES.flatMap((cat) =>
-    cat.signs.map(([pl, en]) => ({
+    cat.signs.map(([pl, en, videoKey]) => ({
       categorySlug: cat.slug,
       kind: cat.kind,
       name: capitalize(pl),
       en,
       slug: slugify(pl),
-      video_url: `${cat.slug}_${slugify(pl, '_')}.mp4`,
+      video_url: `${cat.slug}_${videoKey ?? slugify(pl, '_')}.mp4`,
     })),
   );
 }
@@ -262,10 +261,6 @@ function validate(rows: ReturnType<typeof buildSignRows>): void {
   if (dupVideos.length) errors.push(`zduplikowane pliki wideo: ${[...new Set(dupVideos)].join(', ')}`);
   const dupCats = dupes(CATEGORIES.map((c) => c.slug));
   if (dupCats.length) errors.push(`zduplikowane kategorie: ${dupCats.join(', ')}`);
-
-  const names = new Set(rows.map((r) => r.name));
-  const missingFace = Object.keys(FACIAL_EXPRESSIONS).filter((n) => !names.has(n));
-  if (missingFace.length) errors.push(`FACIAL_EXPRESSIONS: brak znaków ${missingFace.join(', ')}`);
 
   const letters = ALPHABET.map(([l]) => l);
   if (new Set(letters).size !== letters.length) errors.push('ALPHABET: zduplikowana litera');
@@ -300,8 +295,6 @@ async function seedDictionary(rows: ReturnType<typeof buildSignRows>): Promise<n
       name: r.name,
       slug: r.slug,
       kind: r.kind,
-      description: null, // do uzupełnienia
-      facialExpression: FACIAL_EXPRESSIONS[r.name] ?? null,
       video_url: r.video_url,
       category_id: idBySlug.get(r.categorySlug)!,
     })),
@@ -341,7 +334,7 @@ async function main(): Promise<void> {
   const phrases = rows.filter((r) => r.kind === 'PHRASE').length;
   const moving = ALPHABET.filter(([l]) => MOVING_LETTERS.has(l)).length;
 
-  console.log(`✅ Kategorie: ${CATEGORIES.length} · znaki: ${signs} (w tym frazy: ${phrases}) · mimika: ${Object.keys(FACIAL_EXPRESSIONS).length}`);
+  console.log(`✅ Kategorie: ${CATEGORIES.length} · znaki: ${signs} (w tym frazy: ${phrases})`);
   console.log(`✅ Alfabet: ${letters} liter (${moving} z ruchem, ${letters - moving} statycznych)`);
 }
 

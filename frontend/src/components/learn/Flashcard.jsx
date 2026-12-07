@@ -46,12 +46,7 @@ export default function Flashcard({ sign, flipped, direction }) {
     <div className="flash__word">
       <p className="eyebrow">{videoFirst ? 'Odpowiedź' : isLetter ? 'Jak pokazać literę?' : 'Jak pokazać ten znak?'}</p>
       <h2 ref={headingRef} className="flash__answer" tabIndex={headingRef ? -1 : undefined}>{answer}</h2>
-      {videoFirst && (
-        <>
-          {sign.description && <p className="flash__desc">{sign.description}</p>}
-          <SignDetails sign={sign} />
-        </>
-      )}
+      {videoFirst && <SignDetails sign={sign} />}
     </div>
   );
 

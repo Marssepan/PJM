@@ -69,7 +69,7 @@ export default function PrivacyPolicy() {
           <p>
             Dane te są przetwarzane przez dostawców w celu dostarczenia strony oraz zapewnienia bezpieczeństwa
             (np. ochrony przed atakami), na podstawie prawnie uzasadnionego interesu — art. 6 ust. 1 lit. f RODO.
-            Baza danych przechowuje wyłącznie treść słownika (nazwy znaków, opisy, nazwy plików wideo) i nie zawiera
+            Baza danych przechowuje wyłącznie treść słownika (nazwy znaków i kategorii, opisy liter alfabetu, nazwy plików wideo) i nie zawiera
             żadnych informacji o użytkownikach.
           </p>
         </>

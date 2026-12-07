@@ -4,9 +4,9 @@
  *
  * API zwraca surowe rekordy bazy (snake_case: video_url, category_id).
  * Mappery poniżej zamieniają je na jeden kształt używany w całym UI:
- *   Sign     { id, name, description, category (slug), video, videoFile }
+ *   Sign     { id, slug, kind, name, category (slug), video, videoFile }
  *   Category { id (slug), dbId, name }
- *   Letter   { id, letter, name, description, dynamic (← requiresMovement), category: 'alfabet', video, videoFile }
+ *   Letter   { id, letter, name, handshape, dynamic (← requiresMovement), category: 'alfabet', video, videoFile }
  */
 
 export const API_BASE = (import.meta.env.VITE_API_URL || 'http://localhost:3001').replace(/\/+$/, '');
@@ -97,9 +97,6 @@ export function toSign(row, categorySlugByDbId) {
     slug: row.slug ?? null,
     kind: row.kind ?? 'WORD',
     name: row.name,
-    description: row.description ?? '',
-    /** Feature 3: mimika — wymagany wyraz twarzy (null = brak opisu). */
-    facialExpression: pick(row, 'facialExpression', 'facial_expression') ?? null,
     category: row.category?.slug ?? categorySlugByDbId.get(catDbId) ?? '',
     videoFile: file ?? null,
     video: videoUrl(file),
@@ -116,7 +113,6 @@ export function toLetter(row) {
     letter,
     name: `Litera ${letter}`,
     dynamic,
-    description: `Znak litery ${letter} w alfabecie palcowym PJM.`, // typ znaku pokazuje plakietka w SignDetails
     /** Feature 2: ułożenie dłoni i ruch (null = opis w przygotowaniu). */
     handshape: row.handshape ?? null,
     movement: row.movement ?? null,

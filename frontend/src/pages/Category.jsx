@@ -4,7 +4,7 @@ import { ErrorState, LoadingHead, LoadingState } from '../components/StatusViews
 import { IconBack } from '../components/Icons.jsx';
 import NotFound from './NotFound.jsx';
 
-const collator = new Intl.Collator('pl');
+const collator = new Intl.Collator('pl', { numeric: true }); // liczby 1 → 20 w kolejności
 
 function BackLink() {
   return (

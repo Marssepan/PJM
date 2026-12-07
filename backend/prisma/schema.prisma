@@ -40,10 +40,7 @@ model Sign {
   /// Feature 4: WORD (single sign) or PHRASE (e.g. "Gdzie jest toaleta?").
   kind             SignKind @default(WORD)
   name             String
-  description      String?
-  /// Feature 3: required facial expression / non-manual markers (mimika),
-  /// e.g. "Brwi uniesione, oczy szeroko otwarte". Shown only when present.
-  facialExpression String?  @map("facial_expression")
+  /// Signs are taught through video only — no text description / facial-expression fields.
   video_url        String
   category_id      String
   category         Category @relation(fields: [category_id], references: [id], onDelete: Cascade)
