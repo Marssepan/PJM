@@ -1,0 +1,36 @@
+# =============================================================================
+# CI — unit tests + production build of the frontend on every push to main
+# (and on pull requests, so a broken change is visible before merging).
+# =============================================================================
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  frontend:
+    name: Frontend — test & build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Unit tests (Vitest)
+        run: npm test
+
+      - name: Production build (Vite)
+        run: npm run build
+        env:
+          VITE_API_URL: http://localhost:3001 # placeholder — CI only checks that the build compiles

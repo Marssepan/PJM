@@ -6,7 +6,7 @@ import {
 
 const RATES = [0.5, 0.75, 1];
 
-function fmt(t) {
+export function fmt(t) {
   if (!Number.isFinite(t)) return '0:00';
   const s = Math.floor(t);
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;

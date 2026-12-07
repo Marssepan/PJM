@@ -3,13 +3,14 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 const AppContext = createContext(null);
 
 /** Hash routing: #/sciezka?param=wartosc — działa na każdym hostingu statycznym. */
-function parseHash() {
-  const raw = window.location.hash.replace(/^#/, '') || '/';
+/** Exported for unit tests. Default argument = current URL, so runtime behaviour is unchanged. */
+export function parseHash(hash = window.location.hash) {
+  const raw = hash.replace(/^#/, '') || '/';
   const [path, qs = ''] = raw.split('?');
   return { path: path || '/', params: new URLSearchParams(qs) };
 }
 
-function buildHash(path, params) {
+export function buildHash(path, params) {
   const qs = params && [...params].length ? `?${params.toString()}` : '';
   return `#${path}${qs}`;
 }

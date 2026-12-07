@@ -6,9 +6,9 @@ import { useApp } from '../state/AppContext.jsx';
 import { ease } from '../styles/motion.js';
 
 const collator = new Intl.Collator('pl', { numeric: true }); // 1, 2 … 10 … 20 zamiast 1, 10, 11 …
-const NUMBERS = '0–9';
+export const NUMBERS = '0–9';
 /** Pierwszy znak → grupa: litera (A–Ż) albo wspólna grupa liczb. */
-const groupOf = (name) => (/^\d/.test(name) ? NUMBERS : name[0].toLocaleUpperCase('pl'));
+export const groupOf = (name) => (/^\d/.test(name) ? NUMBERS : name[0].toLocaleUpperCase('pl'));
 const ALPHABET = [...'AĄBCĆDEĘFGHIJKLŁMNŃOÓPRSŚTUWYZŹŻ'.split(''), NUMBERS];
 
 export default function Dictionary() {

@@ -19,7 +19,8 @@ import { useData } from './state/DataContext.jsx';
 import { duration, ease, transition } from './styles/motion.js';
 
 
-function resolve(path, data) {
+/** Route table: path + data state → page. Exported for unit tests. */
+export function resolve(path, data) {
   if (path === '/') return { key: 'home', title: 'Start', el: <Home /> };
   if (path === '/slownik') return { key: 'slownik', title: 'Słownik', el: <Dictionary /> };
   if (path === '/alfabet') return { key: 'alfabet', title: 'Alfabet PJM', el: <Alphabet /> };

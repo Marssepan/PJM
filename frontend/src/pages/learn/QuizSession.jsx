@@ -26,7 +26,7 @@ const IconCheck = (p) => (
  * Pytania: nagranie + 4 odpowiedzi. Błędne odpowiedzi losowane z tej samej talii,
  * a gdy jest za mała — z całego słownika (litery tylko z alfabetu).
  */
-function buildQuestions(deck, pool, progress) {
+export function buildQuestions(deck, pool, progress) {
   const picked = pickSession(deck.items, progress, QUIZ_SIZE);
   return picked.map((sign) => {
     const correct = answerOf(sign);
